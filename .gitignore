@@ -11,4 +11,5 @@ Thumbs.db
 # Personal workout data and local tools
 js/history.js
 workout-log-*.json
+workout-log-*.csv
 .claude/

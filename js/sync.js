@@ -217,8 +217,7 @@ onAuthStateChanged(auth, (account) => {
 });
 
 afterStore = push;
-$("sign-in").addEventListener("click", signIn);
-$("header-sign-in").addEventListener("click", signIn);
+startSignIn = signIn;
 $("sign-out").addEventListener("click", () => signOut(auth));
 window.addEventListener("online", () => renderStatus());
 window.addEventListener("offline", () => renderStatus());

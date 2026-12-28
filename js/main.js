@@ -78,6 +78,9 @@ let data = load();
 let syncBase = data.sync ?? null; // What sync.js last agreed on with the server.
 delete data.sync; // Kept apart from the log, but stored with it.
 let afterStore = () => {}; // sync.js replaces this to hear about changes.
+let startSignIn = () => showMessage(location.protocol === "file:" // sync.js replaces this once it has loaded.
+  ? "Open this page at its web address to sign in and sync."
+  : "Sign-in hasn't loaded yet. Check your connection and any content blocker, then reload the page.");
 let weight = 0;
 let drawnPlates = [];
 let undoAction = null;
@@ -862,6 +865,8 @@ document.querySelectorAll('input[name="day"]').forEach((radio) => {
   });
 });
 
+$("sign-in").addEventListener("click", () => startSignIn());
+$("header-sign-in").addEventListener("click", () => startSignIn());
 $("back-up").addEventListener("click", backUp);
 $("restore").addEventListener("click", () => $("restore-file").click());
 $("restore-file").addEventListener("change", async (event) => {
