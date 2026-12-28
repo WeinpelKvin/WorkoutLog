@@ -7,7 +7,9 @@ A static website built with plain HTML, CSS and JavaScript. It has no build step
 ```
 index.html        Main page
 css/styles.css    Styles
-js/main.js        Scripts
+js/main.js        Logging, records, progress and backup
+js/sync.js        Google sign-in and syncing with Firestore
+sw.js             Lets the page open offline
 js/history.js     Optional past workouts. Personal, so not in the repository
 assets/fonts/     Archivo typeface and its licence
 assets/images/    Images and other static files
@@ -15,9 +17,10 @@ assets/images/    Images and other static files
 
 ## Data
 
-Lifts are saved in the browser's local storage, so they stay on one device and
-are lost if you clear the browser's site data. Use Back up and Restore at the
-bottom of the page to keep a copy or move your log to another device.
+Every device keeps a full copy of the log in the browser's local storage. While
+you are signed in, sync.js keeps it in step with Firestore, under
+`users/{uid}/exercises` and `users/{uid}/lifts`. The Firestore rules decide who
+can read it. Back up and Restore save or add lifts from a file.
 
 ## Running locally
 

@@ -75,6 +75,9 @@ const VERSION_1 = {
 const $ = (id) => document.getElementById(id);
 
 let data = load();
+let syncBase = data.sync ?? null; // What sync.js last agreed on with the server.
+delete data.sync; // Kept apart from the log, but stored with it.
+let afterStore = () => {}; // sync.js replaces this to hear about changes.
 let weight = 0;
 let drawnPlates = [];
 let undoAction = null;
@@ -141,12 +144,27 @@ function addHistory() {
 }
 
 function store() {
+  let isStored = true;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    return true;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, sync: syncBase }));
   } catch {
-    return false;
+    isStored = false;
   }
+  afterStore();
+  return isStored;
+}
+
+const byDate = (a, b) => Date.parse(a.at) - Date.parse(b.at);
+const isId = (value) => typeof value === "string" && /^[\w-]+$/.test(value);
+
+function isExercise(e) {
+  return isId(e.id) && typeof e.name === "string" && e.name !== "" && Object.hasOwn(DAYS, e.day)
+    && ["barbell", "dumbbell", "machine", "bodyweight"].includes(e.kind);
+}
+
+function isLift(l) {
+  return isId(l.id) && isId(l.exercise) && typeof l.weight === "number" && l.weight >= 0 && l.weight <= MAX_WEIGHT
+    && typeof l.at === "string" && !Number.isNaN(Date.parse(l.at));
 }
 
 const round = (value) => Math.round(value * 100) / 100;
@@ -468,12 +486,13 @@ function renderHistory() {
   );
 }
 
-function renderAll() {
+function renderAll(options) {
   renderDays();
   renderExercise();
-  renderWeight();
+  renderWeight(options);
   renderProgress();
   renderHistory();
+  noteStart();
 }
 
 /* Progress */
@@ -595,6 +614,20 @@ function pointAt(event) {
   const x = event.clientX - $("chart").getBoundingClientRect().left;
   const distances = chart.points.map((p) => Math.abs(chart.x(p.day) - x));
   showPoint(distances.indexOf(Math.min(...distances)));
+}
+
+// Shows lifts that arrived from another device without disturbing a weight being entered.
+let shownStart = null; // The exercise and weight the panel opened with.
+
+function noteStart() {
+  shownStart = { id: currentExercise().id, weight: startingWeight() };
+}
+
+function refreshFromSync() {
+  const isUntouched = shownStart?.id !== currentExercise().id || weight === shownStart.weight;
+  const isTyping = document.activeElement === $("weight");
+  if (isUntouched && !isTyping) weight = startingWeight();
+  renderAll({ keepInput: isTyping });
 }
 
 /* Actions */
@@ -728,16 +761,19 @@ function saveExercise() {
 }
 
 function deleteExercise() {
-  const before = structuredClone(data);
-  const { name } = data.exercises.find((e) => e.id === editingId);
-  data.exercises = data.exercises.filter((e) => e.id !== editingId);
-  data.lifts = data.lifts.filter((l) => l.exercise !== editingId);
+  const index = data.exercises.findIndex((e) => e.id === editingId);
+  const [exercise] = data.exercises.splice(index, 1);
+  const lifts = liftsFor(exercise.id);
+  data.lifts = data.lifts.filter((lift) => lift.exercise !== exercise.id);
   weight = startingWeight();
   $("exercise-dialog").close();
-  commit(`Deleted ${name} and its lifts.`, () => {
-    data = before;
+  commit(`Deleted ${exercise.name} and its lifts.`, () => {
+    data.exercises.splice(index, 0, exercise);
+    data.lifts = [...data.lifts, ...lifts].sort(byDate);
+    data.day = exercise.day;
+    data.selected[exercise.day] = exercise.id;
     weight = startingWeight();
-    commit(`Restored ${name}.`);
+    commit(`Restored ${exercise.name}.`);
   }, true); // Stays open: this can remove a lot of history.
 }
 
@@ -759,12 +795,8 @@ function parseBackup(text) {
   try {
     const parsed = JSON.parse(text);
     const backup = parsed.version === DEFAULT_DATA.version ? parsed : upgrade(parsed);
-    const kinds = ["barbell", "dumbbell", "machine", "bodyweight"];
-    const isText = (value) => typeof value === "string" && value !== "";
     const ids = new Set(backup.exercises.map((e) => e.id));
-    const isValid = backup.exercises.every((e) => isText(e.id) && isText(e.name) && Object.hasOwn(DAYS, e.day) && kinds.includes(e.kind))
-      && backup.lifts.every((l) => isText(l.id) && ids.has(l.exercise) && l.weight >= 0 && l.weight <= MAX_WEIGHT
-        && typeof l.weight === "number" && isText(l.at) && !Number.isNaN(Date.parse(l.at)));
+    const isValid = backup.exercises.every(isExercise) && backup.lifts.every((l) => isLift(l) && ids.has(l.exercise));
     return isValid ? backup : null;
   } catch {
     return null;
@@ -779,13 +811,14 @@ function restoreBackup(text) {
     return;
   }
 
-  const before = structuredClone(data);
+  const added = new Set();
   const matches = new Map();
   for (const exercise of backup.exercises) {
     let match = data.exercises.find((e) => e.id === exercise.id)
       ?? data.exercises.find((e) => e.name.toLowerCase() === exercise.name.toLowerCase());
     if (!match) {
       match = exercise;
+      added.add(exercise.id);
       data.exercises.push(exercise);
     }
     matches.set(exercise.id, match.id);
@@ -793,12 +826,14 @@ function restoreBackup(text) {
   const known = new Set(data.lifts.map((lift) => lift.id));
   const missing = backup.lifts.filter((lift) => !known.has(lift.id));
   data.lifts.push(...missing.map((lift) => ({ ...lift, exercise: matches.get(lift.exercise) })));
-  data.lifts.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  data.lifts.sort(byDate);
   data.hasHistory ||= Boolean(backup.hasHistory);
   weight = startingWeight();
 
   commit(missing.length ? `Restored ${missing.length} lifts.` : "Every lift in that backup is already here.", missing.length ? () => {
-    data = before;
+    const restored = new Set(missing.map((lift) => lift.id));
+    data.lifts = data.lifts.filter((lift) => !restored.has(lift.id));
+    data.exercises = data.exercises.filter((e) => !added.has(e.id) || liftsFor(e.id).length);
     weight = startingWeight();
     commit("Removed the restored lifts.");
   } : null);
@@ -862,3 +897,9 @@ weight = startingWeight();
 if (added) commit(`Added ${added} past lifts to your log.`);
 else renderAll();
 document.fonts.ready.then(renderExerciseRow); // Centre again once the typeface has set the widths.
+
+if (location.protocol === "file:") {
+  $("sync-status").textContent = "Open this page at its web address to sign in and sync.";
+} else if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {}); // Only needed for opening offline.
+}

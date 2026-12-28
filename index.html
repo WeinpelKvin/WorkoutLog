@@ -9,10 +9,14 @@
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/history.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/sync.js" type="module"></script>
 </head>
 <body>
   <header class="site-header">
-    <h1>Workout log</h1>
+    <div class="site-title">
+      <h1>Workout log</h1>
+      <button type="button" class="text-button" id="header-sign-in" hidden>Sign in</button>
+    </div>
     <fieldset class="days">
       <legend class="visually-hidden">Workout day</legend>
       <label class="day">
@@ -112,9 +116,18 @@
           <p class="empty" id="recent-empty">Save a lift and it will appear here.</p>
         </section>
 
+        <section class="backup" aria-labelledby="sync-title">
+          <h2 id="sync-title">Sync your devices</h2>
+          <p id="sync-status">Your lifts are saved in this browser. Connect to the internet to sync them.</p>
+          <div class="backup-actions">
+            <button type="button" class="outline-button" id="sign-in" hidden>Sign in with Google</button>
+            <button type="button" class="outline-button" id="sign-out" hidden>Sign out</button>
+          </div>
+        </section>
+
         <section class="backup" aria-labelledby="backup-title">
           <h2 id="backup-title">Back up your log</h2>
-          <p>Your lifts are saved in this browser only. Back them up to a file, then restore that file here or on another device.</p>
+          <p>Save a copy of your log to a file, or add the lifts from a file you saved earlier.</p>
           <div class="backup-actions">
             <button type="button" class="outline-button" id="back-up">Back up</button>
             <button type="button" class="outline-button" id="restore">Restore</button>
