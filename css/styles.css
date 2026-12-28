@@ -1,0 +1,861 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #edf0f2;
+  --stage: #cbd5dc;
+  --ink: #17222e;
+  --muted: #4c5a67;
+  --line: #b4c0c9;
+  --record: #f6c324;
+  --record-ink: #17222e;
+  --bar: #7d8b97;
+  --outline: #17222e;
+  --chip-line: #8f9eaa;
+  --day-body: #8898a5;
+  --muscle: #c4202e;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --max-width: 72rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1b2530;
+    --stage: #2d3c4a;
+    --ink: #eef2f5;
+    --muted: #afbcc7;
+    --line: #435362;
+    --bar: #a3b0bb;
+    --outline: #0f171f;
+    --chip-line: #647687;
+    --day-body: #8d9ca9;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  background: var(--page);
+  color: var(--ink);
+}
+
+h1,
+h2,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+
+.site-header {
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.site-header h1 {
+  padding: 0.5rem var(--gutter) 0;
+  font-size: 1.375rem;
+  font-weight: 850;
+  font-stretch: 125%;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Days: the chosen tab is joined to the stage and shares its colour */
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: 0.375rem;
+}
+
+.day {
+  position: relative;
+  cursor: pointer;
+}
+
+.day input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.day-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.25rem, 1.8vw, 0.75rem);
+  height: 4.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 10px 10px 0 0;
+  color: var(--muted);
+  transition: background-color 200ms ease-out;
+}
+
+.day-tab svg {
+  flex: none;
+  height: 2.75rem;
+}
+
+.day-body {
+  fill: var(--line);
+}
+
+.day-muscle {
+  fill: var(--bar);
+}
+
+.day-text {
+  display: grid;
+  line-height: 1.25;
+}
+
+.day-name {
+  font-size: clamp(0.9375rem, 4.6vw, 1.375rem);
+  font-weight: 800;
+  font-stretch: 118%;
+}
+
+.day-last {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.day input:checked + .day-tab {
+  background: var(--stage);
+  color: var(--ink);
+}
+
+.day input:checked + .day-tab .day-body {
+  fill: var(--day-body);
+}
+
+.day input:checked + .day-tab .day-muscle {
+  fill: var(--muscle);
+}
+
+.day input:focus-visible + .day-tab {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+
+body:has(.is-record) .day input:checked + .day-tab {
+  --day-body: #a98a2c;
+  background: var(--record);
+  color: var(--record-ink);
+}
+
+/* Stage: everything needed to log one lift */
+
+.stage {
+  --stage-pad: max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem 0 1.25rem;
+  background: var(--stage);
+  transition: background-color 200ms ease-out;
+}
+
+.stage.is-record {
+  --ink: var(--record-ink);
+  --muted: var(--record-ink);
+  --stage: var(--record);
+  --bar: #6d6f68;
+  --chip-line: #8a7a3a;
+  --outline: #17222e;
+  color: var(--ink);
+}
+
+.exercises {
+  min-width: 0;
+}
+
+.exercise-row {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.25rem var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.exercise-row::-webkit-scrollbar {
+  display: none;
+}
+
+.exercise-row label {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+
+.exercise-row input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.exercise-row span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 2px solid var(--chip-line);
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.exercise-row input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--stage);
+}
+
+.exercise-row input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.exercise-row svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: clamp(7rem, 17vh, 11rem);
+  overflow: visible;
+}
+
+.drawing text {
+  font-weight: 800;
+  font-stretch: 110%;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.75rem;
+  padding-inline: var(--gutter);
+}
+
+.weight {
+  --weight-size: 4.75rem;
+  container-type: inline-size;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1;
+}
+
+/* The hidden sizer holds the same text, so the input is exactly as wide as its number */
+.weight-field {
+  display: inline-grid;
+  min-width: 1ch;
+  font-size: min(var(--weight-size), calc((100cqi - 4.5rem) / (var(--chars, 3) * 0.72)));
+  letter-spacing: -0.03em;
+}
+
+.weight-sizer,
+.weight input {
+  grid-area: 1 / 1;
+}
+
+.weight-sizer {
+  visibility: hidden;
+  padding-right: 0.06em;
+  white-space: pre;
+}
+
+.weight input {
+  width: 0;
+  min-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  line-height: 1;
+}
+
+.weight input:focus-visible {
+  outline: 0;
+  box-shadow: 0 4px 0 currentColor;
+}
+
+.weight-unit {
+  font-size: 1.5rem;
+}
+
+.record-note {
+  font-weight: 700;
+}
+
+.load-note {
+  margin-top: -0.75rem;
+  color: var(--muted);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.steps button,
+.outline-button {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  background: none;
+  font-weight: 700;
+}
+
+.steps button:active,
+.outline-button:active {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.plates {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* A plate seen face on */
+.plate {
+  flex: 1 1 0;
+  max-width: 3.75rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.plate:active {
+  transform: scale(0.92);
+}
+
+.plate:focus-visible {
+  outline-color: var(--ink);
+}
+
+.save {
+  min-height: 3.5rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--stage);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.save:focus-visible {
+  outline-color: var(--ink);
+}
+
+.text-button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Plates slide onto the sleeve when the load changes */
+.is-new {
+  animation: slide-on 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes slide-on {
+  from {
+    transform: translateX(90px);
+    opacity: 0;
+  }
+}
+
+/* Confirmations sit at the top so they are visible from anywhere and never cover Save */
+
+.message {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.625rem;
+  padding: 0.375rem max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
+  background: var(--ink);
+  color: var(--page);
+  font-weight: 600;
+}
+
+.message:not(.is-open) {
+  visibility: hidden;
+}
+
+/* Records and recent lifts */
+
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2.5rem var(--gutter) 4rem;
+}
+
+.history h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Records and recent lifts sit on the same blue-grey as the stage */
+.records-band {
+  --line: var(--chip-line);
+  background: var(--stage);
+}
+
+.backup p {
+  max-width: 60ch;
+}
+
+.backup-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* Progress chart */
+
+.progress-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.progress-heading h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.progress-heading button {
+  flex: none;
+}
+
+.chart {
+  position: relative;
+  margin-top: 1rem;
+  touch-action: pan-y;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.chart text {
+  fill: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .chart-last {
+  fill: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-stretch: 115%;
+}
+
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  fill: var(--ink);
+  stroke: var(--page);
+  stroke-width: 2;
+}
+
+.chart-dot.is-best {
+  fill: var(--record);
+  stroke: var(--ink);
+}
+
+.chart-cursor {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.375rem 0.625rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chart-tip:empty {
+  display: none;
+}
+
+.chart-tip strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.chart-key {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.record-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--record);
+}
+
+.progress summary {
+  width: fit-content;
+  padding: 0.625rem 0;
+  cursor: pointer;
+}
+
+.progress table {
+  width: min(100%, 28rem);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress th,
+.progress td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.progress th:last-child,
+.progress td:last-child {
+  text-align: right;
+}
+
+.records li,
+.recent li {
+  border-bottom: 1px solid var(--line);
+}
+
+.record {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.record-name {
+  overflow-wrap: anywhere;
+}
+
+.record[aria-pressed="true"] .record-name {
+  font-weight: 700;
+}
+
+.record-date,
+.recent-time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.record-weight {
+  font-size: 1.625rem;
+  font-weight: 800;
+  font-stretch: 120%;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-weight small {
+  font-size: 0.9375rem;
+}
+
+.record-none {
+  color: var(--muted);
+}
+
+.records + .outline-button {
+  margin-top: 1.25rem;
+}
+
+.recent li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0.5rem 0;
+}
+
+.recent-weight {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* Add or edit an exercise */
+
+dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(15 23 31 / 0.6);
+}
+
+dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 700;
+}
+
+.field input {
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--muted);
+  border-radius: 6px;
+  background: none;
+  font-weight: 400;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.field-error {
+  margin-top: -0.5rem;
+  font-weight: 600;
+}
+
+.choices legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+}
+
+.choices input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.choices-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dialog-actions .outline-button {
+  min-height: 3.5rem;
+}
+
+@media (min-width: 52rem) {
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--gutter);
+  }
+
+  .site-header h1 {
+    padding: 0;
+    font-size: 2rem;
+  }
+
+  .days {
+    grid-template-columns: repeat(3, 11.5rem);
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 2rem;
+    padding: 1.5rem 0 2.5rem;
+  }
+
+  .exercises {
+    grid-column: 1 / -1;
+  }
+
+  .exercise-row {
+    flex-wrap: wrap;
+    padding-inline: var(--stage-pad);
+    overflow: visible;
+  }
+
+  .drawing {
+    align-self: center;
+  }
+
+  .drawing svg {
+    height: 21rem;
+  }
+
+  .controls {
+    padding-inline: 0 var(--stage-pad);
+  }
+
+  .weight {
+    --weight-size: 7.5rem;
+  }
+
+  .history {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .progress,
+  .backup {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .day-tab {
+    transition: none;
+  }
+
+  .is-new {
+    animation: none;
+  }
+}

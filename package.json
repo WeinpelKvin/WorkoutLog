@@ -1,0 +1,9 @@
+{
+  "name": "workout-log",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workout Log website",
+  "scripts": {
+    "dev": "npx --yes serve . -l 3000"
+  }
+}
